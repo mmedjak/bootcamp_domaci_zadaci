@@ -1,0 +1,838 @@
+{
+  "datasets": [
+    {
+      "name": "49f7c134",
+      "displayName": "dostave_po_danu",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.modeled.dostave_po_danu",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1192591f",
+      "displayName": "kasnjenja",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.modeled.kasnjenja",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "b633a79b",
+      "displayName": "dostave_po_nacinu_placanja",
+      "queryLines": [
+        "SELECT\r\n",
+        "    payment_type,\r\n",
+        "    count(*) AS broj_dostava\r\n",
+        "FROM workspace.refined.dostave\r\n",
+        "GROUP BY payment_type\r\n"
+      ],
+      "catalog": "workspace",
+      "schema": "refined"
+    }
+  ],
+  "pages": [
+    {
+      "name": "bdb845a4",
+      "displayName": "Vezba",
+      "layout": [
+        {
+          "widget": {
+            "name": "ukupan-broj-dostava-u-februaru-1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "49f7c134",
+                  "fields": [
+                    {
+                      "name": "sum(broj_dostava)",
+                      "expression": "SUM(`broj_dostava`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "IN_RANGE(`dan`, NULL, NULL)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Ukupan broj dostava u februaru",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(broj_dostava)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "ukupna-vrednost-porudzbina",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "49f7c134",
+                  "fields": [
+                    {
+                      "name": "sum(ukupna_vrednost)",
+                      "expression": "SUM(`ukupna_vrednost`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Ukupna vrednost porudžbina",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(ukupna_vrednost)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "broj-dostava-po-kurirskoj-sluzbi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1192591f",
+                  "fields": [
+                    {
+                      "name": "sluzba",
+                      "expression": "`sluzba`"
+                    },
+                    {
+                      "name": "sum(broj_dostava)",
+                      "expression": "SUM(`broj_dostava`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Broj dostava po kurirskoj službi",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sluzba",
+                  "displayName": "Kurirska služba",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(broj_dostava)",
+                  "displayName": "Ukupan broj dostava",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "vrednost-porudzbina-po-danu",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "49f7c134",
+                  "fields": [
+                    {
+                      "name": "daily(dan)",
+                      "expression": "DATE_TRUNC(\"DAY\", `dan`)"
+                    },
+                    {
+                      "name": "sum(ukupna_vrednost)",
+                      "expression": "SUM(`ukupna_vrednost`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Vrednost porudžbina po danu",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(dan)",
+                  "displayName": "Datum",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(ukupna_vrednost)",
+                  "displayName": "Vrednost porudžbina",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 13,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "po-datumu",
+            "queries": [
+              {
+                "name": "dashboards/01f1f27987471d578ddae950b8ee6251/datasets/01f1f27995091e06b81cc5a16eec13ba_dan",
+                "query": {
+                  "datasetName": "49f7c134",
+                  "fields": [
+                    {
+                      "name": "dan",
+                      "expression": "`dan`"
+                    },
+                    {
+                      "name": "dan_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Po datumu",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "dan",
+                    "queryName": "dashboards/01f1f27987471d578ddae950b8ee6251/datasets/01f1f27995091e06b81cc5a16eec13ba_dan"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 19,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "dostave-po-danu",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "49f7c134",
+                  "fields": [
+                    {
+                      "name": "daily(dan)",
+                      "expression": "DATE_TRUNC(\"DAY\", `dan`)"
+                    },
+                    {
+                      "name": "sum(broj_dostava)",
+                      "expression": "SUM(`broj_dostava`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Dostave po danu",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(dan)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(broj_dostava)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "kasnjenja",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1192591f",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "sum(procenat_kasnih)",
+                      "expression": "SUM(`procenat_kasnih`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Kasnjenja",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(procenat_kasnih)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f27987471d578ddae950b8ee6251/datasets/01f1f2799a931b5299788b5bf7e94d81_sluzba",
+                "query": {
+                  "datasetName": "1192591f",
+                  "fields": [
+                    {
+                      "name": "sluzba",
+                      "expression": "`sluzba`"
+                    },
+                    {
+                      "name": "sluzba_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Po sluzbi",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "sluzba",
+                    "queryName": "dashboards/01f1f27987471d578ddae950b8ee6251/datasets/01f1f2799a931b5299788b5bf7e94d81_sluzba"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 6,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "po-regionu",
+            "queries": [
+              {
+                "name": "dashboards/01f1f27987471d578ddae950b8ee6251/datasets/01f1f2799a931b5299788b5bf7e94d81_region",
+                "query": {
+                  "datasetName": "1192591f",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "region_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Po regionu",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "region",
+                    "queryName": "dashboards/01f1f27987471d578ddae950b8ee6251/datasets/01f1f2799a931b5299788b5bf7e94d81_region"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 19,
+            "width": 4,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "8fda0041",
+      "displayName": "Kasnjenja",
+      "layout": [
+        {
+          "widget": {
+            "name": "kasnjenja",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1192591f",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "sluzba",
+                      "expression": "`sluzba`"
+                    },
+                    {
+                      "name": "broj_dostava",
+                      "expression": "`broj_dostava`"
+                    },
+                    {
+                      "name": "procenat_kasnih",
+                      "expression": "`procenat_kasnih`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "`procenat_kasnih`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Kašnjenja",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "region",
+                    "displayName": "Region"
+                  },
+                  {
+                    "fieldName": "sluzba",
+                    "displayName": "Služba"
+                  },
+                  {
+                    "fieldName": "broj_dostava",
+                    "displayName": "Broj dostava"
+                  },
+                  {
+                    "fieldName": "procenat_kasnih",
+                    "displayName": "Procenat kasnih"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column-reversed",
+                    "field": {
+                      "index": 3
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "procenat-kasnih-po-sluzbi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1192591f",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "sluzba",
+                      "expression": "`sluzba`"
+                    },
+                    {
+                      "name": "sum(procenat_kasnih)",
+                      "expression": "SUM(`procenat_kasnih`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Procenat kasnih po službi",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sluzba",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(procenat_kasnih)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "region",
+            "queries": [
+              {
+                "name": "dashboards/01f1f27987471d578ddae950b8ee6251/datasets/01f1f2799a931b5299788b5bf7e94d81_region",
+                "query": {
+                  "datasetName": "1192591f",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "region_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Region",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "region",
+                    "queryName": "dashboards/01f1f27987471d578ddae950b8ee6251/datasets/01f1f2799a931b5299788b5bf7e94d81_region"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 4,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "0fae16da",
+      "displayName": "Dodatna vežba",
+      "layout": [
+        {
+          "widget": {
+            "name": "dostave-po-placanju",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b633a79b",
+                  "fields": [
+                    {
+                      "name": "sum(broj_dostava)",
+                      "expression": "SUM(`broj_dostava`)"
+                    },
+                    {
+                      "name": "payment_type",
+                      "expression": "`payment_type`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Dostave po plaćanju",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(broj_dostava)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Broj dostava"
+                },
+                "color": {
+                  "fieldName": "payment_type",
+                  "displayName": "Način plaćanja",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
