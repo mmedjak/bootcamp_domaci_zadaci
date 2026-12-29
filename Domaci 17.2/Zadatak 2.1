@@ -1,0 +1,14 @@
+{% set zone = ['1', '2', '3']%}
+
+SELECT 
+    dks.naziv AS naziv_kurirske_sluzbe,
+    count (*) AS ukupan_broj_dostava,
+    sum(fd.delivery_fee) AS ukupan_naplacen_iznos
+    {%for zona in zone%} 
+    , sum (CASE WHEN fd.pickup_zona_key = {{zona}} THEN 1 ELSE 0 END ) AS zona_{{zona}}
+    {%endfor%}
+
+FROM {{ ref('fact_dostave') }} fd
+JOIN {{ ref('dim_kurirska_sluzba') }} dks ON dks.sluzba_key = fd.sluzba_key
+
+GROUP BY dks.naziv
