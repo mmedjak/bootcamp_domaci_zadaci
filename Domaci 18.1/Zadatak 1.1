@@ -1,0 +1,25 @@
+{{
+    config( materialized = 'incremental',
+            incremental_strategy = 'merge',
+            unique_key = ['datum_key', 'payment_type']
+    )
+}}
+
+SELECT
+    datum_key,
+    payment_type,
+    count(*) AS broj_dostava,
+    sum(order_value) AS ukupna_vrednost,
+    round(avg(order_value), 2) AS prosecna_vrednost
+
+FROM {{ ref('fact_dostave') }}
+
+{% if is_incremental() %}
+WHERE datum_key >= (SELECT max(datum_key)-2 FROM {{ this }})
+
+{% endif %}
+
+GROUP BY
+    datum_key,
+    payment_type
+
