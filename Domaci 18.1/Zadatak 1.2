@@ -82,13 +82,11 @@ models:
         description: "Prosečna vrednost dostave za zonu, zaokružena na dve decimale u dinarima"
       - name: prosecno_trajanje_min
         description: "Prosečno trajanje dostave za zonu, zaokruženo na dve decimale, u minutima"
-  - name: fact_dnevni_pregled_po_nacinu_placanja.sql
+  - name: fact_dnevni_pregled_po_nacinu_placanja
     data_tests:
-      - dbt_utils.unique_combination_of_columns:
+      - unique:
           arguments:
-            combination_of_columns:
-              - datum_key
-              - payment_type
+            column_name: "(datum_key || '-' || payment_type)"
     columns:
       - name: datum_key
         data_tests:
@@ -98,9 +96,15 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['1', '2', '3']
+                values: ['1','2','3']
           
- {{# Test: kombinacija datum_key i payment_type mora biti jedinstvena pada, ostali prolaze #}}         
+        
+      
+          
+          
+           
+          
+ {{# Svi testovi prolaze #}}         
         
       
           
