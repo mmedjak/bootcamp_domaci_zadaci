@@ -1,0 +1,29 @@
+{{# U dbt_project.yaml dodato:
+
+vars: 
+  minimalna_vrednost: 500
+
+  #}}
+
+
+SELECT
+    {{ kategorija_trajanja ('trajanje_min')}} AS kategorija_trajanja,
+    count(*) AS broj_dostava,
+    sum(order_value) AS ukupna_vrednost,
+    avg(order_value) AS prosecna_vrednost
+
+FROM {{ ref('fact_dostave') }}
+
+WHERE order_value > {{ var('minimalna_vrednost') }}
+
+GROUP BY kategorija_trajanja
+
+{{# Pokretanje modela sa drugačijom vrednošću: dbt run --select agg_dostave_po_trajanju --vars'{minimalna_vrednost: 1000}' promenilo je podatke, jer se model buildovao samo sa vrednostima preko 1000.
+Ispod su vrednosti brojeva dostava po kategorijama, za minimalnu vrednost od 500 i od 1000:
+          500:        1000:    
+Kratka	  4490        4260
+Srednja	  1732        1651
+Duga	    160         155
+
+Na ovaj nacin se vrednost promenljive data u dbt_project.yml je preskocena.
+#}}
