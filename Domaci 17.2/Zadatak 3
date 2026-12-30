@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: fact_dostave
+    columns:
+      - name: delivery_id
+        data_tests:
+          - unique
+          - not_null
+      - name: payment_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['1', '2', '3']
+      - name: kasni
+        data_tests:
+          - accepted_values:
+              arguments: 
+                values: [0, 1]
+                quote: false
+  - name: dim_zona
+    columns:
+      - name: zona_key
+        data_tests:
+          - unique
+          - not_null
+  - name: dim_kurirska_sluzba
+    columns:
+      - name: sluzba_key
+        data_tests:
+          - unique
+          - not_null
+  - name: fact_mesecne_dostave_po_zoni
+    description: "Jedan red je jedna kombinacija meseca i zone. MAterijalizacija je inkrementalna, sa 'delete+insert' strategijom gde su unique_keys 'mesec_key' i 'zona_key'; a prilikom incremental pokretanja obrađuju se poslednji mesec i kasniji upisi."
+    columns:
+      - name: mesec_key
+        description: "Mesec u formatu YYYY-MM"
+      - name: zona_key
+        description: "Identifikator zone"
+      - name: broj_dostava
+        description: "Ukupan broj dostava za kombinaciju meseca i zone"
+      - name: ukupna_udaljenost_km
+        description: "Zbir pređenih kilometara za sve dostave za kombinaciju meseca i zone, u km"
+      - name: prosecna_udaljenost_km
+        description: "Prosečna udaljenost za dostave za kombinaciju meseca i zone, zaokružena na dve decimale, u km"   
+  - name: agg_dostave_po_nacinu_placanja
+    description: "Jedan red predstavlja jedan način plaćanja"
+    columns:
+      - name: payment_type
+        description: "Identifikator načina plaćanja"
+      - name: broj_dostava
+        description: "Ukupan broj dostava za način plaćanja"
+      - name: ukupna_vrednost
+        description: "Ukupna vrednost svih dostava za način plaćanja u dinarima"
+      - name: prosecna_vrednost_dostave
+        description: "Prosečna vrednost dostave za način plaćanja u dinarima"
+      - name: procenat_u_ukupnom_broju
+        description: "Učešće načina plaćanja u ukupnom broju dostava u procentima"
+  - name: agg_vrednost_po_sluzbi
+    description: "Jedan red predstavlja jednu kurirsku službu"
+    columns:
+      - name: naziv_kurirske_sluzbe
+        description: "Naziv kurirske službe"
+      - name: ukupan_broj_dostava
+        description: "Ukupan broj dostava za kurirsku službu"
+      - name: ukupan_naplacen_iznos
+        description: "Ukupan iznos naplaćen za dostave u dinarima"
+      - name: zona_1
+        description: "Zona dostave broj 1"
+      - name: zona_2
+        description: "Zona dostave broj 2"
+      - name: zona_3
+        description: "Zona dostave broj 3"      
+  - name: agg_dostave_po_zoni
+    description: "Jedan red predstavlja jednu zonu"
+    columns:
+      - name: zona_key
+        description: "Identifikator zone"
+      - name: broj_dostava
+        description: "Ukupan broj dostava za jednu zonu"
+      - name: prosecna_vrednost_dostave
+        description: "Prosečna vrednost dostave za zonu, zaokružena na dve decimale u dinarima"
+      - name: prosecno_trajanje_min
+        description: "Prosečno trajanje dostave za zonu, zaokruženo na dve decimale, u minutima"
+          
+        
+      
+          
+          
+           
